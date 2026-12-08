@@ -6,6 +6,15 @@
         <p class="page-desc">{{ meta.desc }}</p>
       </div>
       <div class="page-actions">
+        <button
+          v-if="meta.key === 'compare_report'"
+          class="btn primary"
+          data-testid="open-diff-desk"
+          type="button"
+          @click="openDiffDesk()"
+        >
+          差异摘录签收入口
+        </button>
         <button class="btn primary" data-testid="open-create" type="button" @click="openCreate">
           登记{{ meta.entity }}
         </button>
@@ -47,9 +56,31 @@
       </thead>
       <tbody>
         <tr v-for="row in rows" :key="String(row.id)" :data-testid="`row-${row.id}`" :data-status="String(row.status)">
-          <td v-for="column in meta.fields" :key="column">{{ row[column] ?? '—' }}</td>
+          <td v-for="column in meta.fields" :key="column">
+            <template v-if="meta.key === 'compare_report' && column === '差异摘要'">
+              <span class="summary-literal" :data-testid="`summary-text-${row.id}`">{{ row[column] ?? '—' }}</span>
+              <button
+                class="link copy-summary-link"
+                type="button"
+                :data-testid="`copy-summary-${row.id}`"
+                @click="copySummary(String(row[column] ?? ''))"
+              >
+                复制标记文字
+              </button>
+            </template>
+            <template v-else>{{ row[column] ?? '—' }}</template>
+          </td>
           <td>{{ row.status }}</td>
           <td class="row-actions">
+            <button
+              v-if="meta.key === 'compare_report'"
+              class="link"
+              type="button"
+              :data-testid="`row-${row.id}-diff-excerpts`"
+              @click="openDiffDesk(Number(row.id))"
+            >
+              差异摘录定位
+            </button>
             <button
               v-for="action in meta.actions"
               :key="action"
@@ -90,11 +121,17 @@
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
     </footer>
+
+    <output v-if="copiedSummary" class="copy-result-bar" data-testid="copy-result" aria-live="polite">
+      <span class="copy-result-label">复制结果（与列表文字、CSV 导出同一段文字）：</span>
+      <span class="copy-result-text">{{ copiedSummary }}</span>
+    </output>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 
 import {
   createEntry,
@@ -103,18 +140,35 @@ import {
   moduleMeta,
   runAction as applyAction,
 } from '@/api/backend-service'
+import { copyText } from '@/api/diff-desk'
 import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
+const router = useRouter()
 const meta = moduleMeta(props.moduleKey)
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')
+const copiedSummary = ref('')
 const filters = ref<Record<string, string>>({})
 const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+
+function openDiffDesk(reportRowId?: number) {
+  void router.push(reportRowId ? { path: '/diff-desk', query: { reportId: String(reportRowId) } } : '/diff-desk')
+}
+
+async function copySummary(text: string) {
+  errorMessage.value = ''
+  try {
+    await copyText(text)
+    copiedSummary.value = text
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : '复制失败'
+  }
+}
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },

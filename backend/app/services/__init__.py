@@ -9,6 +9,7 @@ from app.services.review_log import ReviewLogService
 from app.services.review_batch import ReviewBatchService
 from app.services.rule_dict import RuleDictService
 from app.services.compare_report import CompareReportService
+from app.services.diff_workflow import DiffWorkflowService
 from app.services.signer_audit import SignerAuditService
 from app.services.law_library import LawLibraryService
 from app.services.compliance import ComplianceService
@@ -29,6 +30,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "review_batch": ReviewBatchService(),
     "rule_dict": RuleDictService(),
     "compare_report": CompareReportService(),
+    "diff_workflow": DiffWorkflowService(),
     "signer_audit": SignerAuditService(),
     "law_library": LawLibraryService(),
     "compliance": ComplianceService(),

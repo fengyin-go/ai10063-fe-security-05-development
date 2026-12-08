@@ -251,3 +251,50 @@ h2 {
     max-height: 90dvh;
   }
 }
+
+/* ===== 比对报告差异摘要：原文标记与复制结果 ===== */
+.summary-literal {
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: 'IBM Plex Mono', ui-monospace, 'PingFang SC', monospace;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #234036;
+  min-width: 26em;
+  max-width: 640px;
+}
+.copy-summary-link {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.copy-result-bar {
+  position: fixed;
+  left: 230px;
+  right: 24px;
+  bottom: 16px;
+  z-index: 45;
+  max-height: 120px;
+  overflow: auto;
+  background: #10241d;
+  color: #d9efe4;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 25%);
+}
+.copy-result-bar .copy-result-label {
+  font-weight: 700;
+  margin-right: 8px;
+}
+.copy-result-bar .copy-result-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+@media (max-width: 720px) {
+  .copy-result-bar { left: 12px; right: 12px; }
+  .summary-literal { min-width: 18em; }
+}
